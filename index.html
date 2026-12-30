@@ -2,56 +2,193 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Labiba AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,Arial,sans-serif;background:#160d29;color:#fff;min-height:100vh}
-header{padding:22px 18px;background:#7138c8;font-size:24px;font-weight:700;text-align:center}
-main{max-width:680px;margin:28px auto;padding:0 16px}
-h1{font-size:24px;margin-bottom:8px}
-.sub{color:#d7c8f2}
-#chat{background:#291744;border:1px solid #503078;border-radius:16px;padding:16px;min-height:260px;line-height:1.5;overflow-wrap:anywhere}
-.msg{padding:10px 12px;border-radius:12px;margin:10px 0;white-space:pre-wrap}
-.bot{background:#432568}
-.user{background:#65409a;margin-left:12%}
-form{display:flex;gap:8px;margin-top:14px}
-input{min-width:0;flex:1;padding:14px;border:0;border-radius:10px;font-size:16px}
-button{padding:0 18px;border:0;border-radius:10px;background:#a66aff;color:white;font-weight:700;font-size:16px}
-.note{font-size:13px;color:#c9b9e4;margin-top:12px}
+:root{--p:#6D28D9;--i:#1E1B4B;--m:#57537A;--bg:#FAF9FF;--c:#fff;--l:#E4E0F5}
+.dark{--i:#F1EEFF;--m:#B9B3DA;--bg:#140F2B;--c:#221B42;--l:#3B3268}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--i);line-height:1.5}
+#app{max-width:480px;height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column}
+section{display:none;flex:1;min-height:0;flex-direction:column;gap:14px;padding:20px;overflow:auto}
+section.on{display:flex}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:24px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.round{width:48px;height:48px;flex:none;border-radius:50%;background:var(--p);color:#fff;font-size:22px}
+.btn{background:var(--p);color:#fff;border-radius:14px;padding:13px;font-weight:700}
+.line{border:2px solid var(--p);border-radius:14px;padding:11px;font-weight:700}
+.card{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:14px 16px;text-align:left;width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+small{display:block;color:var(--m);font-size:14px}
+.orb{width:120px;height:120px;flex:none;border-radius:50%;background:var(--p);border:16px solid #DDD6FE;align-self:center}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.b{max-width:85%;padding:11px 15px;border-radius:18px;background:var(--c);border:1px solid var(--l);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.b.me{align-self:flex-end;background:var(--p);color:#fff}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:12px 16px;border-radius:24px;border:1px solid #7C6FA8;background:var(--c)}
+nav{display:flex;border-top:1px solid var(--l);background:var(--c)}
+nav button{flex:1;padding:12px 0 16px;color:var(--m)}
+nav button.on{color:var(--p);font-weight:700}
+.dark nav button.on{color:#C4B5FD}
+#call{background:#1E1147;color:#fff;align-items:center;text-align:center}
+#call .orb{margin-top:60px;border-color:#4C2A9E;background:#7C3AED}
+#call.listen .orb{animation:p 1.2s infinite alternate}
+@keyframes p{to{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){#call.listen .orb{animation:none}}
 </style>
 </head>
 <body>
-<header>💜 Labiba AI</header>
-<main>
-<h1>স্বাগতম!</h1>
-<p class="sub">তোমার AI Assistant-এর প্রাথমিক চ্যাট পেজ</p>
-<div id="chat" aria-live="polite"><div class="msg bot">Labiba: হ্যালো! আমি Labiba AI-এর প্রাথমিক সংস্করণ। 😊</div></div>
-<form id="form">
-<input id="message" placeholder="এখানে লিখো..." autocomplete="off" aria-label="বার্তা">
-<button type="submit">পাঠাও</button>
-</form>
-<p class="note">এটি আপাতত শুধু চ্যাট ইন্টারফেস। AI উত্তর চালু করতে পরে নিরাপদে AI API যুক্ত করতে হবে।</p>
-</main>
+<div id="app">
+<section id="home" class="on">
+ <header><b>Labiba AI</b><button class="round" data-call aria-label="কল করুন">📞</button></header>
+ <div class="orb"></div>
+ <h1 style="text-align:center" data-t="hello"></h1>
+ <div class="grid">
+  <button class="card" data-ask="একটা ইমেইল লিখতে সাহায্য করো">লেখা<small>ইমেইল ও পোস্ট</small></button>
+  <button class="card" data-ask="আমাকে অনুবাদে সাহায্য করো">অনুবাদ<small>বাংলা ↔ ইংরেজি</small></button>
+  <button class="card" data-ask="আমাকে পড়াশোনায় সাহায্য করো">পড়াশোনা<small>সহজ ব্যাখ্যা</small></button>
+  <button class="card" data-ask="আমার কোডের ভুল ঠিক করতে সাহায্য করো">কোডিং<small>ভুল ঠিক করা</small></button>
+ </div>
+ <button class="btn" id="new" data-t="new" style="margin-top:auto"></button>
+ <button class="line" data-call data-t="talk"></button>
+</section>
+<section id="chat">
+ <header><h1>Labiba AI</h1><button class="round" data-call aria-label="কল করুন">📞</button></header>
+ <div id="msgs" aria-live="polite"></div>
+ <form id="form"><input id="text" aria-label="বার্তা" autocomplete="off"><button class="round" aria-label="পাঠান">↑</button></form>
+</section>
+<section id="history"><h1 data-t="history"></h1><div id="list" style="display:grid;gap:10px"></div></section>
+<section id="settings">
+ <h1 data-t="settings"></h1>
+ <button class="card" id="lang">ভাষা / Language<small></small></button>
+ <button class="card" id="theme">থিম / Theme<small></small></button>
+ <button class="card" id="voice">ভয়েস / Voice<small></small></button>
+ <button class="card" id="clear">ইতিহাস মুছুন / Clear history</button>
+</section>
+<section id="call">
+ <h1>Labiba AI</h1>
+ <div class="orb"></div>
+ <p id="status" style="font-size:20px;margin-top:30px"></p>
+ <div style="display:flex;gap:40px;margin-top:auto">
+  <button class="round" id="mic" aria-label="আবার বলুন" style="width:68px;height:68px">🎤</button>
+  <button class="round" id="end" aria-label="কল কাটুন" style="width:68px;height:68px;background:#B91C1C">✕</button>
+ </div>
+</section>
+<nav>
+ <button data-go="home" data-t="home" class="on"></button><button data-go="chat" data-t="chat"></button><button data-go="history" data-t="history"></button><button data-go="settings" data-t="settings"></button>
+</nav>
+</div>
 <script>
-const form=document.getElementById('form');
-const input=document.getElementById('message');
-const chat=document.getElementById('chat');
-form.addEventListener('submit',e=>{
- e.preventDefault();
- const value=input.value.trim();
- if(!value)return;
- const item=document.createElement('div');
- item.className='msg user';
- item.textContent='তুমি: '+value;
- chat.appendChild(item);
- input.value='';
- const reply=document.createElement('div');
- reply.className='msg bot';
- reply.textContent='Labiba: তোমার বার্তাটি পেয়েছি। AI উত্তর চালু করার পর আমি বিস্তারিত উত্তর দিতে পারব।';
- chat.appendChild(reply);
- chat.scrollTop=chat.scrollHeight;
-});
+// আপনার Cloudflare Worker-এর লিংক এখানে বসান
+const WORKER_URL = "";
+
+const T = {
+ bn:{hello:"আজ কীভাবে সাহায্য করতে পারি?",new:"নতুন চ্যাট শুরু করুন",talk:"📞 কল করে কথা বলুন",home:"হোম",chat:"চ্যাট",history:"ইতিহাস",settings:"সেটিংস",type:"বার্তা লিখুন…"},
+ en:{hello:"How can I help you today?",new:"Start a new chat",talk:"📞 Call and talk",home:"Home",chat:"Chat",history:"History",settings:"Settings",type:"Type a message…"}
+};
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const load = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+let chats = load("labiba_chats", []), set = load("labiba_set", {lang:"bn",dark:false,voice:true});
+let current = null, inCall = false, rec = null;
+
+function show(id){
+  $$("section").forEach(s => s.classList.toggle("on", s.id === id));
+  $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.go === id));
+  $("nav").style.display = id === "call" ? "none" : "flex";
+  if (id === "history") drawHistory();
+  if (id === "chat") drawChat();
+}
+function apply(){
+  $$("[data-t]").forEach(e => e.textContent = T[set.lang][e.dataset.t]);
+  $("#text").placeholder = T[set.lang].type;
+  document.documentElement.lang = set.lang;
+  document.documentElement.classList.toggle("dark", set.dark);
+  $("#lang small").textContent = set.lang === "bn" ? "বাংলা" : "English";
+  $("#theme small").textContent = set.dark ? "ডার্ক" : "লাইট";
+  $("#voice small").textContent = set.voice ? "চালু" : "বন্ধ";
+  save("labiba_set", set);
+}
+function drawChat(){
+  $("#msgs").replaceChildren(...(current?.messages || []).map(m => {
+    const d = document.createElement("div");
+    d.className = "b" + (m.role === "user" ? " me" : "");
+    d.textContent = m.content;
+    return d;
+  }));
+  $("#msgs").scrollTop = $("#msgs").scrollHeight;
+}
+function drawHistory(){
+  $("#list").replaceChildren(...chats.map(c => {
+    const b = document.createElement("button");
+    b.className = "card";
+    b.textContent = c.title;
+    b.onclick = () => { current = c; show("chat"); };
+    return b;
+  }));
+  if (!chats.length) $("#list").textContent = set.lang === "bn" ? "এখনো কোনো চ্যাট নেই" : "No chats yet";
+}
+async function ask(text){
+  if (!current) { current = {title:text.slice(0,40), messages:[]}; chats.unshift(current); }
+  const chat = current;
+  const history = chat.messages.slice(-10);
+  chat.messages.push({role:"user", content:text});
+  drawChat();
+  let reply;
+  if (!WORKER_URL) reply = "AI এখনো যুক্ত হয়নি। ফাইলের WORKER_URL-এ আপনার Worker লিংক বসান।";
+  else try {
+    const r = await fetch(WORKER_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message:text, history, lang:set.lang})});
+    if (!r.ok) throw new Error(r.status);
+    reply = (await r.json()).reply || "উত্তর পাওয়া যায়নি।";
+  } catch { reply = "সংযোগে সমস্যা হয়েছে, আবার চেষ্টা করুন।"; }
+  chat.messages.push({role:"assistant", content:reply});
+  save("labiba_chats", chats);
+  drawChat();
+  return reply;
+}
+function listen(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $("#status").textContent = "এই ব্রাউজারে ভয়েস চলে না। Chrome ব্যবহার করুন।"; return; }
+  rec?.abort(); speechSynthesis?.cancel();
+  rec = new SR();
+  rec.lang = set.lang === "bn" ? "bn-BD" : "en-US";
+  rec.onstart = () => { $("#call").classList.add("listen"); $("#status").textContent = "শুনছি… বলুন"; };
+  rec.onend = () => $("#call").classList.remove("listen");
+  rec.onerror = () => $("#status").textContent = "শুনতে পাইনি। 🎤 চাপুন।";
+  rec.onresult = async e => {
+    $("#status").textContent = "ভাবছি…";
+    const reply = await ask(e.results[0][0].transcript);
+    if (!inCall) return;
+    $("#status").textContent = reply;
+    if (set.voice && window.speechSynthesis) {
+      const u = new SpeechSynthesisUtterance(reply);
+      u.lang = rec.lang;
+      u.onend = () => inCall && listen();
+      speechSynthesis.speak(u);
+    }
+  };
+  rec.start();
+}
+$$("[data-go]").forEach(b => b.onclick = () => show(b.dataset.go));
+$$("[data-call]").forEach(b => b.onclick = () => { inCall = true; show("call"); listen(); });
+$$("[data-ask]").forEach(b => b.onclick = () => { current = null; show("chat"); ask(b.dataset.ask); });
+$("#new").onclick = () => { current = null; show("chat"); $("#text").focus(); };
+$("#form").onsubmit = e => { e.preventDefault(); const t = $("#text").value.trim(); if (t) { $("#text").value = ""; ask(t); } };
+$("#mic").onclick = listen;
+$("#end").onclick = () => { inCall = false; rec?.abort(); window.speechSynthesis?.cancel(); show("chat"); };
+$("#lang").onclick = () => { set.lang = set.lang === "bn" ? "en" : "bn"; apply(); };
+$("#theme").onclick = () => { set.dark = !set.dark; apply(); };
+$("#voice").onclick = () => { set.voice = !set.voice; apply(); };
+$("#clear").onclick = e => {
+  const b = e.currentTarget;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "নিশ্চিত? আবার চাপুন"; return; }
+  chats = []; current = null; save("labiba_chats", chats);
+  delete b.dataset.sure; b.textContent = "মুছে ফেলা হয়েছে";
+};
+apply();
 </script>
 </body>
 </html>
