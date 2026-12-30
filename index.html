@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labiba AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#160d29;color:#fff;min-height:100vh}
+header{padding:22px 18px;background:#7138c8;font-size:24px;font-weight:700;text-align:center}
+main{max-width:680px;margin:28px auto;padding:0 16px}
+h1{font-size:24px;margin-bottom:8px}
+.sub{color:#d7c8f2}
+#chat{background:#291744;border:1px solid #503078;border-radius:16px;padding:16px;min-height:260px;line-height:1.5;overflow-wrap:anywhere}
+.msg{padding:10px 12px;border-radius:12px;margin:10px 0;white-space:pre-wrap}
+.bot{background:#432568}
+.user{background:#65409a;margin-left:12%}
+form{display:flex;gap:8px;margin-top:14px}
+input{min-width:0;flex:1;padding:14px;border:0;border-radius:10px;font-size:16px}
+button{padding:0 18px;border:0;border-radius:10px;background:#a66aff;color:white;font-weight:700;font-size:16px}
+.note{font-size:13px;color:#c9b9e4;margin-top:12px}
+</style>
+</head>
+<body>
+<header>💜 Labiba AI</header>
+<main>
+<h1>স্বাগতম!</h1>
+<p class="sub">তোমার AI Assistant-এর প্রাথমিক চ্যাট পেজ</p>
+<div id="chat" aria-live="polite"><div class="msg bot">Labiba: হ্যালো! আমি Labiba AI-এর প্রাথমিক সংস্করণ। 😊</div></div>
+<form id="form">
+<input id="message" placeholder="এখানে লিখো..." autocomplete="off" aria-label="বার্তা">
+<button type="submit">পাঠাও</button>
+</form>
+<p class="note">এটি আপাতত শুধু চ্যাট ইন্টারফেস। AI উত্তর চালু করতে পরে নিরাপদে AI API যুক্ত করতে হবে।</p>
+</main>
+<script>
+const form=document.getElementById('form');
+const input=document.getElementById('message');
+const chat=document.getElementById('chat');
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const value=input.value.trim();
+ if(!value)return;
+ const item=document.createElement('div');
+ item.className='msg user';
+ item.textContent='তুমি: '+value;
+ chat.appendChild(item);
+ input.value='';
+ const reply=document.createElement('div');
+ reply.className='msg bot';
+ reply.textContent='Labiba: তোমার বার্তাটি পেয়েছি। AI উত্তর চালু করার পর আমি বিস্তারিত উত্তর দিতে পারব।';
+ chat.appendChild(reply);
+ chat.scrollTop=chat.scrollHeight;
+});
+</script>
+</body>
+</html>
